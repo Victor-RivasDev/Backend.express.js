@@ -2,6 +2,10 @@ require('dotenv').config();
 const express = require('express');
 const bodyParser = require('body-parser');
 
+const fs = require('fs');
+const path = require('path');
+const userFilePath = path.join(__dirname, 'users.json');
+
 const app = express();
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true}));
@@ -54,6 +58,10 @@ app.post('/api/data', (req,res )=>{
         message:'datos recibidos correctamente',
         data
     });
+});
+
+app.get('/users', (req, res)=>{
+
 });
 
 
