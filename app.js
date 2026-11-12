@@ -2,6 +2,9 @@ require("dotenv").config();
 const express = require("express");
 const bodyParser = require("body-parser");
 
+const LoggerMiddleware = require("./middlewares/logger");
+const errorHandler = require("./middlewares/errorHandler");
+
 const {
   validateUser,
   isValidName,
@@ -12,10 +15,12 @@ const fs = require("fs");
 const path = require("path");
 const { error } = require("console");
 const userFilePath = path.join(__dirname, "users.json");
-
 const app = express();
+
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+app.use(LoggerMiddleware);
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 app.get("/", (req, res) => {
@@ -214,6 +219,11 @@ app.delete("/users/:id", (req, res) => {
     });
   });
 });
+
+app.get("/error", (req, res, next) => {
+  next(new Error("Error de prueba para el middleware de manejo de errores"));
+});
+
 app.listen(PORT, () => {
   console.log(`Servidor: http://localhost:${PORT}`);
 });
