@@ -1,6 +1,11 @@
 require("dotenv").config();
 const express = require("express");
 const bodyParser = require("body-parser");
+const { PrismaClient } = require("@prisma/client");
+const { PrismaPg } = require("@prisma/adapter-pg");
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 
 const LoggerMiddleware = require("./middlewares/logger");
 const errorHandler = require("./middlewares/errorHandler");
@@ -222,6 +227,18 @@ app.delete("/users/:id", (req, res) => {
 
 app.get("/error", (req, res, next) => {
   next(new Error("Error de prueba para el middleware de manejo de errores"));
+});
+
+app.get("/db-users", async (req, res) => {
+  try {
+    const users = await prisma.user.findMany();
+    res.json(users);
+  } catch (error) {
+    console.error("Error al obtener usuarios de la base de datos:", error);
+    res
+      .status(500)
+      .json({ error: "Error al obtener usuarios de la base de datos" });
+  }
 });
 
 app.listen(PORT, () => {
