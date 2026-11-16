@@ -3,6 +3,8 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const { PrismaClient } = require("@prisma/client");
 const { PrismaPg } = require("@prisma/adapter-pg");
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
@@ -246,6 +248,43 @@ app.get("/protected-route", autheticateToken, (req, res) => {
   res.send(
     "Esta es una ruta protegida. Solo los usuarios autenticados pueden acceder a ella.",
   );
+});
+
+app.post("/register", async (req, res) => {
+  const { name, email, password } = req.body;
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  const newUser = await prisma.user.create({
+    data: {
+      email,
+      name,
+      password: hashedPassword,
+      role: "USER",
+    },
+  });
+  res.status(201).json({ message: "Usuario registrado exitosamente" });
+});
+
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+  const user = await prisma.user.findUnique({ where: { email } });
+
+  if (!user)
+    return res.status(401).json({ message: "Correo o contraseña incorrectos" });
+
+  const validPassword = await bcrypt.compare(password, user.password);
+  if (!validPassword)
+    return res.status(401).json({ message: "Correo o contraseña incorrectos" });
+
+  const token = jwt.sign(
+    { userId: user.id, role: user.role },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "1h",
+    },
+  );
+
+  res.json({ token });
 });
 app.listen(PORT, () => {
   console.log(`Servidor: http://localhost:${PORT}`);
