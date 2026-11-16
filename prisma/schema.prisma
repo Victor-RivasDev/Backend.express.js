@@ -9,8 +9,16 @@ datasource db {
   provider = "postgresql"
 }
 
+
 model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   name      String
+  password  String
+  role     Role
+}
+
+enum Role {
+  USER
+  ADMIN
 }

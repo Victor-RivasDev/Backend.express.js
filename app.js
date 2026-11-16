@@ -9,6 +9,7 @@ const prisma = new PrismaClient({ adapter });
 
 const LoggerMiddleware = require("./middlewares/logger");
 const errorHandler = require("./middlewares/errorHandler");
+const autheticateToken = require("./middlewares/auth");
 
 const {
   validateUser,
@@ -241,6 +242,11 @@ app.get("/db-users", async (req, res) => {
   }
 });
 
+app.get("/protected-route", autheticateToken, (req, res) => {
+  res.send(
+    "Esta es una ruta protegida. Solo los usuarios autenticados pueden acceder a ella.",
+  );
+});
 app.listen(PORT, () => {
   console.log(`Servidor: http://localhost:${PORT}`);
 });
