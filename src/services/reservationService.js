@@ -69,9 +69,6 @@ exports.getReservation = async (id) => {
 
 exports.updateReservation = async (id, data) => {
   const reservationId = parseId(id, "id");
-  const appointmentDate = parseDate(data.date);
-  const userId = parseId(data.userId, "userId");
-  const timeblockId = parseId(data.timeblockId, "timeblockId");
 
   const existing = await prisma.appointment.findUnique({
     where: { id: reservationId },
@@ -82,6 +79,17 @@ exports.updateReservation = async (id, data) => {
     err.statusCode = 404;
     throw err;
   }
+
+  const appointmentDate =
+    data.date !== undefined ? parseDate(data.date) : existing.date;
+  const userId =
+    data.userId !== undefined
+      ? parseId(data.userId, "userId")
+      : existing.userId;
+  const timeblockId =
+    data.timeblockId !== undefined
+      ? parseId(data.timeblockId, "timeblockId")
+      : existing.timeblockId;
 
   const conflict = await prisma.appointment.findFirst({
     where: {

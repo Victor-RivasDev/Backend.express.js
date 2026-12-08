@@ -1,7 +1,7 @@
-const prisma = require("../db"); // Ajusta la ruta relativa según dónde esté tu servicio
+const prisma = require("../db");
 
 const createTimeBlockService = async (startTime, endTime) => {
-  const newTimeBlock = await prisma.timeBlock.create({
+  const newTimeBlock = await prisma.timeblock.create({
     data: {
       startTime: new Date(startTime),
       endTime: new Date(endTime),
