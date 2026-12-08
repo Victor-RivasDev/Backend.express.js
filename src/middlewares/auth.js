@@ -1,7 +1,7 @@
 const jwt = require("jsonwebtoken");
 
-function autheticateToken(req, res, next) {
-  const token = req.header("Authorization")?.split("")[1];
+function authenticateToken(req, res, next) {
+  const token = req.header("Authorization")?.split(" ")[1];
   if (!token) return res.status(401).json({ error: "Acceso denegado" });
 
   jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
@@ -11,4 +11,4 @@ function autheticateToken(req, res, next) {
   });
 }
 
-module.exports = autheticateToken;
+module.exports = authenticateToken;
