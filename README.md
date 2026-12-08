@@ -19,20 +19,20 @@ API REST construida con **Node.js**, **Express 5**, **Prisma 7** y **PostgreSQL*
 
 2. Configurar las variables de entorno en un archivo .env:
 
-```bash
-PORT=3005
-DATABASE_URL="postgresql://usuario:password@localhost:5432/nombre_db"
-JWT_SECRET="tu_clave_secreta"
-```
+   ```bash
+   PORT=3005
+   DATABASE_URL="postgresql://usuario:password@localhost:5432/nombre_db"
+   JWT_SECRET="tu_clave_secreta"
+   ```
 
 3. Generar el cliente de Prisma, aplicar migraciones y arrancar el servidor:
    Bash
 
-```bash
-npx prisma generate
-npx prisma migrate dev
-npm run dev
-```
+   ```bash
+   npx prisma generate
+   npx prisma migrate dev
+   npm run dev
+   ```
 
 Todas las rutas protegidas requieren el encabezado Authorization: Bearer <token>
 
